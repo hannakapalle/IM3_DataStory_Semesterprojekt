@@ -6,12 +6,12 @@
     <title>Wo sind die Bienen hin? · Bienenvölker in der Schweiz 1994–2024</title>
     <meta name="description" content="Datastory: Wie sich die Zahl der Bienenvölker in der Schweiz von 1994 bis 2024 entwickelt hat und ob Regen, Sonne, Temperatur und Schnee damit zu tun haben.">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%9D%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=4">
 
     <!-- Chart.js zuerst laden: unsere Module benutzen das globale Objekt «Chart».
          type="module" führt main.js erst aus, wenn das ganze HTML gelesen ist. -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
-    <script src="js/main.js" type="module"></script>
+    <script src="js/main.js?v=3" type="module"></script>
 </head>
 <body>
 
@@ -181,10 +181,19 @@
 
         <!-- Auswahl: jeder Knopf zeigt einen anderen Wetterwert -->
         <div class="faktor-wahl" role="group" aria-label="Wetterwert wählen">
-            <button type="button" data-faktor="regen" aria-pressed="true" class="aktiv"><span aria-hidden="true">🌧️</span>Regen</button>
-            <button type="button" data-faktor="sonne" aria-pressed="false"><span aria-hidden="true">☀️</span>Sonne</button>
-            <button type="button" data-faktor="temperatur" aria-pressed="false"><span aria-hidden="true">🌡️</span>Temperatur</button>
-            <button type="button" data-faktor="schnee" aria-pressed="false"><span aria-hidden="true">❄️</span>Schnee</button>
+            <!-- --farbe = Farbe der Linie im Diagramm, damit Knopf und Linie zusammengehören -->
+            <button type="button" data-faktor="regen" aria-pressed="true" class="aktiv" style="--farbe: #2b6cb0; --farbe-hell: rgba(43, 108, 176, 0.12)">
+                <span class="faktor-icon" aria-hidden="true">🌧️</span><span class="faktor-name">Regen</span>
+            </button>
+            <button type="button" data-faktor="sonne" aria-pressed="false" style="--farbe: #dd8a20; --farbe-hell: rgba(221, 138, 32, 0.12)">
+                <span class="faktor-icon" aria-hidden="true">☀️</span><span class="faktor-name">Sonne</span>
+            </button>
+            <button type="button" data-faktor="temperatur" aria-pressed="false" style="--farbe: #e53e3e; --farbe-hell: rgba(229, 62, 62, 0.12)">
+                <span class="faktor-icon" aria-hidden="true">🌡️</span><span class="faktor-name">Temperatur</span>
+            </button>
+            <button type="button" data-faktor="schnee" aria-pressed="false" style="--farbe: #5aa9c9; --farbe-hell: rgba(90, 169, 201, 0.12)">
+                <span class="faktor-icon" aria-hidden="true">❄️</span><span class="faktor-name">Schnee</span>
+            </button>
         </div>
 
         <!-- Auf einen Blick: Urteil und Stärke des Zusammenhangs -->

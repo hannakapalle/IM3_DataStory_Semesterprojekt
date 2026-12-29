@@ -1,0 +1,7 @@
+# Browser sollen CSS, JavaScript und JSON bei jedem Besuch kurz auf Änderungen
+# prüfen. So sehen alle nach einem Upload sofort die neue Version.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|json)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>

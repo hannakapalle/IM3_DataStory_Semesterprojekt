@@ -2,8 +2,8 @@
 
 Datastory im Modul Interaktive Medien 3 (HS26, FHGR)
 
-**Website:** https://im3.zifaheca.myhostpoint.ch/IM3_Semesterprojekt/
-**JSON-Endpunkt:** https://im3.zifaheca.myhostpoint.ch/IM3_Semesterprojekt/unload.php
+**Website:** https://bienen.zifaheca.myhostpoint.ch/
+**JSON-Endpunkt:** https://bienen.zifaheca.myhostpoint.ch/unload.php
 **Repository:** https://github.com/hannakapalle/IM3_DataStory_Semesterprojekt
 
 ## Kurzbeschreibung
