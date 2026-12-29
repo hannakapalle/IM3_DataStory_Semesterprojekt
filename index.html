@@ -3,8 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Bienen in der Schweiz</title>
+    <title>Wo sind die Bienen hin? · Bienenvölker in der Schweiz 1994–2024</title>
+    <meta name="description" content="Datastory: Wie sich die Zahl der Bienenvölker in der Schweiz von 1994 bis 2024 entwickelt hat und ob Regen, Sonne, Temperatur und Schnee damit zu tun haben.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%9D%3C/text%3E%3C/svg%3E">
     <link rel="stylesheet" href="style.css">
+
+    <!-- Chart.js zuerst laden: unsere Module benutzen das globale Objekt «Chart».
+         type="module" führt main.js erst aus, wenn das ganze HTML gelesen ist. -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+    <script src="js/main.js" type="module"></script>
 </head>
 <body>
 
@@ -14,10 +21,7 @@
     <ul>
         <li><a href="#bestand" data-kapitel="bestand"><span aria-hidden="true">📉</span><b>Bestand</b></a></li>
         <li><a href="#wichtig" data-kapitel="wichtig"><span aria-hidden="true">🌸</span><b>Warum wichtig</b></a></li>
-        <li><a href="#regen" data-kapitel="regen"><span aria-hidden="true">🌧️</span><b>Regen</b></a></li>
-        <li><a href="#sonne" data-kapitel="sonne"><span aria-hidden="true">☀️</span><b>Sonne</b></a></li>
-        <li><a href="#temperatur" data-kapitel="temperatur"><span aria-hidden="true">🌡️</span><b>Temperatur</b></a></li>
-        <li><a href="#schnee" data-kapitel="schnee"><span aria-hidden="true">❄️</span><b>Schnee</b></a></li>
+        <li><a href="#wetter" data-kapitel="wetter"><span aria-hidden="true">🌦️</span><b>Wetter</b></a></li>
         <li><a href="#fazit" data-kapitel="fazit"><span aria-hidden="true">🍯</span><b>Fazit</b></a></li>
     </ul>
     <div class="fortschritt" id="fortschritt"></div>
@@ -43,7 +47,7 @@
         <ol class="fahrplan">
             <li><a href="#bestand"><span>📉</span>Wie hat sich der Bestand entwickelt?</a></li>
             <li><a href="#wichtig"><span>🌸</span>Warum sind Bienen so wichtig?</a></li>
-            <li><a href="#regen"><span>🌦️</span>Hat das Wetter etwas damit zu tun?</a></li>
+            <li><a href="#wetter"><span>🌦️</span>Hat das Wetter etwas damit zu tun?</a></li>
             <li><a href="#fazit"><span>🍯</span>Was bleibt am Schluss?</a></li>
         </ol>
 
@@ -69,7 +73,7 @@
 
         <!-- Zeitreise: Schieberegler durch die Jahre -->
         <div class="zeitreise">
-            <button id="abspielen" class="abspielen" aria-label="Zeitreise abspielen">▶</button>
+            <button type="button" id="abspielen" class="abspielen" aria-label="Zeitreise abspielen">▶</button>
             <input type="range" id="jahr-regler" min="1994" max="2024" value="1994" step="1" aria-label="Jahr wählen">
             <output id="regler-jahr" for="jahr-regler">1994</output>
         </div>
@@ -86,20 +90,26 @@
             <div class="chart-panel">
                 <div class="steuerung">
                     <div class="filter" role="group" aria-label="Ansicht wählen">
-                        <button data-ansicht="bestand" class="aktiv">Bestand</button>
-                        <button data-ansicht="veraenderung">Veränderung zum Vorjahr</button>
+                        <button type="button" data-ansicht="bestand" class="aktiv" aria-pressed="true">Bestand</button>
+                        <button type="button" data-ansicht="veraenderung" aria-pressed="false">Veränderung zum Vorjahr</button>
                     </div>
                     <div class="filter" role="group" aria-label="Phase wählen">
-                        <button data-phase="" class="aktiv">Alle</button>
-                        <button data-phase="Rückgang">Rückgang</button>
-                        <button data-phase="Erholung">Erholung</button>
+                        <!-- Der Wert geht an unload.php?phase=... und wird dort zu WHERE -->
+                        <button type="button" data-phase="" class="aktiv" aria-pressed="true">Alle</button>
+                        <button type="button" data-phase="rueckgang" aria-pressed="false">Rückgang</button>
+                        <button type="button" data-phase="erholung" aria-pressed="false">Erholung</button>
                     </div>
                 </div>
                 <div class="legende">
                     <span><i class="punkt rot"></i><span id="legende-rot">Rückgang (bis zum Tiefpunkt)</span></span>
                     <span><i class="punkt gruen"></i><span id="legende-gruen">Erholung (danach)</span></span>
                 </div>
-                <div class="chart"><canvas id="chart-bestand"></canvas></div>
+                <div class="chart" id="rahmen-bestand">
+                    <canvas id="chart-bestand" role="img" aria-label="Flächendiagramm: Bienenvölker in der Schweiz pro Jahr von 1994 bis 2024"></canvas>
+                </div>
+                <div class="chart" id="rahmen-veraenderung" hidden>
+                    <canvas id="chart-veraenderung" role="img" aria-label="Balkendiagramm: Veränderung der Bienenvölker zum Vorjahr in Prozent"></canvas>
+                </div>
             </div>
         </div>
 
@@ -120,7 +130,7 @@
         <div class="fruehstueck">
             <div class="fruehstueck-kopf">
                 <h3>Ein Frühstück ohne Bienen?</h3>
-                <button id="ohne-bienen" class="schalter" aria-pressed="false">
+                <button type="button" id="ohne-bienen" class="schalter" aria-pressed="false">
                     <span class="schalter-knopf"></span>
                     <span id="schalter-text">Mit Bienen</span>
                 </button>
@@ -150,94 +160,64 @@
         <div class="ueberleitung">
             <p>Wenn Bienenvölker verschwinden, betrifft das also nicht nur Imkerinnen und Imker, sondern uns alle.</p>
             <p class="frage">Liegt es am Wetter?</p>
-            <p>In den nächsten vier Kapiteln vergleichen wir den Bestand mit Regen, Sonne, Temperatur und Schnee.</p>
+            <p>Im nächsten Kapitel legen wir Regen, Sonne, Temperatur und Schnee über den Bienenbestand.</p>
         </div>
     </section>
 
-    <!-- 3. Niederschlag -->
-    <section id="regen" class="karte kapitel wetter" data-wetter="regen">
-        <canvas class="wetter-ebene" aria-hidden="true"></canvas>
-        <div class="kapitel-kopf">
-            <span class="kapitel-icon" aria-hidden="true">🌧️</span>
-            <div>
-                <p class="schritt">Kapitel 3 · Regen</p>
-                <h2>Machen nasse Jahre den Bienen zu schaffen?</h2>
-            </div>
-        </div>
-        <div class="kurz" id="kurz-regen"></div>
-        <p class="unterzeile">Jahresniederschlag in mm. Die Farbe zeigt, ob die Zahl der Bienenvölker im selben Jahr
-            <b class="rot-text">gesunken</b> oder <b class="gruen-text">gestiegen</b> ist. 1994 (grau) hat kein Vorjahr.</p>
-        <div class="jahr-anzeige" id="anzeige-regen"></div>
-        <div class="chart"><canvas id="chart-regen"></canvas></div>
-        <div class="analyse" id="analyse-regen"></div>
-    </section>
+    <!-- 3. Wetter: ein Diagramm, vier Wetterwerte zur Auswahl -->
+    <section id="wetter" class="karte kapitel wetter">
+        <canvas class="wetter-ebene" id="wetter-ebene" aria-hidden="true"></canvas>
+        <div class="sonne" id="sonne-icon" aria-hidden="true" hidden>☀️</div>
+        <div class="thermometer" id="thermometer" aria-hidden="true" hidden><div id="thermo-fuellung"></div></div>
 
-    <!-- 4. Sonnenschein -->
-    <section id="sonne" class="karte kapitel wetter" data-wetter="sonne">
-        <div class="sonne" id="sonne-icon" aria-hidden="true">☀️</div>
         <div class="kapitel-kopf">
-            <span class="kapitel-icon" aria-hidden="true">☀️</span>
+            <span class="kapitel-icon" id="wetter-icon" aria-hidden="true">🌦️</span>
             <div>
-                <p class="schritt">Kapitel 4 · Sonne</p>
-                <h2>Bringt mehr Sonne mehr Bienen?</h2>
+                <p class="schritt">Kapitel 3 · Das Wetter</p>
+                <h2>Liegt es am Wetter?</h2>
             </div>
         </div>
-        <div class="kurz" id="kurz-sonne"></div>
-        <p class="unterzeile">Jeder Punkt ist ein Jahr. Je weiter <b>rechts</b>, desto sonniger. Je weiter <b>oben</b>, desto stärker
-            ist die Zahl der Bienenvölker gewachsen. Die Ecken sagen, was das bedeutet.</p>
+        <p class="unterzeile">Die Balken zeigen den Bienenbestand. Wählt einen Wetterwert, er erscheint als Linie darüber.</p>
+
+        <!-- Auswahl: jeder Knopf zeigt einen anderen Wetterwert -->
+        <div class="faktor-wahl" role="group" aria-label="Wetterwert wählen">
+            <button type="button" data-faktor="regen" aria-pressed="true" class="aktiv"><span aria-hidden="true">🌧️</span>Regen</button>
+            <button type="button" data-faktor="sonne" aria-pressed="false"><span aria-hidden="true">☀️</span>Sonne</button>
+            <button type="button" data-faktor="temperatur" aria-pressed="false"><span aria-hidden="true">🌡️</span>Temperatur</button>
+            <button type="button" data-faktor="schnee" aria-pressed="false"><span aria-hidden="true">❄️</span>Schnee</button>
+        </div>
+
+        <!-- Auf einen Blick: Urteil und Stärke des Zusammenhangs -->
+        <div class="auf-einen-blick" aria-live="polite">
+            <div class="blick-urteil">
+                <span id="blick-titel">–</span>
+                <p id="blick-text"></p>
+            </div>
+            <div class="blick-meter">
+                <span class="blick-label">Zusammenhang mit den Bienen</span>
+                <span class="meter gross"><span id="blick-meter"></span></span>
+                <span class="blick-skala"><span>keiner</span><span>stark</span></span>
+            </div>
+        </div>
+
         <div class="legende">
-            <span><i class="punkt rot"></i>Jahr in der Rückgangsphase</span>
-            <span><i class="punkt gruen"></i>Jahr in der Erholungsphase</span>
+            <span><i class="punkt rot"></i>Bienenvölker im Rückgang</span>
+            <span><i class="punkt gruen"></i>Bienenvölker in der Erholung</span>
+            <span><i class="linie" id="legende-faktor-farbe"></i><span id="legende-faktor">Regen</span></span>
         </div>
-        <div class="jahr-anzeige" id="anzeige-sonne"></div>
-        <div class="chart"><canvas id="chart-sonne"></canvas></div>
-        <div class="analyse" id="analyse-sonne"></div>
-    </section>
+        <div class="jahr-anzeige" id="anzeige-wetter"></div>
+        <div class="chart chart-gross">
+            <canvas id="chart-wetter" role="img" aria-label="Bienenvölker pro Jahr als Balken, der gewählte Wetterwert als Linie"></canvas>
+        </div>
 
-    <!-- 5. Temperatur -->
-    <section id="temperatur" class="karte kapitel wetter" data-wetter="temperatur">
-        <div class="thermometer" aria-hidden="true"><div id="thermo-fuellung"></div></div>
-        <div class="kapitel-kopf">
-            <span class="kapitel-icon" aria-hidden="true">🌡️</span>
-            <div>
-                <p class="schritt">Kapitel 5 · Temperatur</p>
-                <h2>Wärmere Jahre, mehr Bienen?</h2>
-            </div>
-        </div>
-        <div class="kurz" id="kurz-temperatur"></div>
-        <p class="unterzeile">Klimastreifen: Jeder Streifen ist ein Jahr. Je <b class="blau-text">blauer</b>, desto kühler,
-            je <b class="rot-text">röter</b>, desto wärmer. Die dunkle Linie zeigt die Bienenvölker.</p>
-        <div class="streifen-skala" aria-hidden="true">
-            <span id="skala-min">kühl</span><i></i><span id="skala-max">warm</span>
-        </div>
-        <div class="jahr-anzeige" id="anzeige-temperatur"></div>
-        <div class="chart"><canvas id="chart-temperatur"></canvas></div>
-        <div class="analyse" id="analyse-temperatur"></div>
-    </section>
-
-    <!-- 6. Neuschnee -->
-    <section id="schnee" class="karte kapitel wetter winter" data-wetter="schnee">
-        <canvas class="wetter-ebene" aria-hidden="true"></canvas>
-        <div class="kapitel-kopf">
-            <span class="kapitel-icon" aria-hidden="true">❄️</span>
-            <div>
-                <p class="schritt">Kapitel 6 · Schnee</p>
-                <h2>Brauchen Bienen einen richtigen Winter?</h2>
-            </div>
-        </div>
-        <div class="kurz" id="kurz-schnee"></div>
-        <p class="unterzeile">Neuschnee pro Jahr in cm. Die gestrichelten Linien zeigen den Durchschnitt jeder Phase.
-            Fahrt über ein Jahr: So stark schneit es in diesem Kasten.</p>
-        <div class="jahr-anzeige" id="anzeige-schnee"></div>
-        <div class="chart"><canvas id="chart-schnee"></canvas></div>
-        <div class="analyse" id="analyse-schnee"></div>
+        <div class="analyse" id="analyse-wetter"></div>
     </section>
 
     <!-- 7. Fazit -->
     <section id="fazit" class="karte kapitel">
-        <p class="schritt">Kapitel 7 · Fazit</p>
+        <p class="schritt">Kapitel 4 · Fazit</p>
         <h2>Das Wetter-Zeugnis</h2>
-        <p class="unterzeile">Wie gut erklärt jeder Wetterwert die Entwicklung der Bienen? Klickt auf eine Karte, um zum Kapitel zu springen.</p>
+        <p class="unterzeile">Wie gut erklärt jeder Wetterwert die Entwicklung der Bienen? Klickt auf eine Karte, um den Wetterwert im Diagramm anzuschauen.</p>
 
         <div class="zeugnis" id="zeugnis"></div>
 
@@ -261,12 +241,10 @@
 
     <footer>
         <p>Quellen: FAOSTAT (Bienenvölker), MeteoSchweiz/BFS (Klimadaten, homogenisierte Daten).</p>
-        <p id="status" class="status"></p>
+        <p id="status" class="status" role="status">Daten werden geladen …</p>
         <a href="#start" class="nach-oben">Zurück zum Anfang 🐝</a>
     </footer>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-<script src="script.js"></script>
 </body>
 </html>
